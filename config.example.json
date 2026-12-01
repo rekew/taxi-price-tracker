@@ -1,0 +1,17 @@
+{
+  "site": "https://taxi.yandex.kz/ru_kz/",
+  "api": "https://ya-authproxy.taxi.yandex.kz",
+  "classes": ["econom", "business", "comfortplus"],
+  "routes": [
+    {
+      "name": "Дом → Работа",
+      "from": [76.9456, 43.2380],
+      "to": [76.9286, 43.2567]
+    },
+    {
+      "name": "Работа → Дом",
+      "from": [76.9286, 43.2567],
+      "to": [76.9456, 43.2380]
+    }
+  ]
+}

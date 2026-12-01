@@ -1,0 +1,63 @@
+[project]
+name = "taxi-price-tracker"
+version = "0.1.0"
+description = "Фоновый сбор цен такси Яндекс Go по своим маршрутам"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["playwright==1.65.2"]
+
+[project.optional-dependencies]
+dev = [
+  "mypy==2.4.1",
+  "pre-commit==4.7.0",
+  "pytest==9.2.0",
+  "ruff==0.17.6",
+  "shellcheck-py==0.11.0.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W",   # pycodestyle
+  "F",        # pyflakes
+  "I",        # порядок импортов
+  "N",        # имена
+  "D",        # docstring
+  "UP",       # современный синтаксис
+  "B",        # частые ошибки
+  "S",        # безопасность
+  "BLE",      # голый except
+  "SIM",      # упрощения
+  "RET",      # return
+  "PTH",      # pathlib
+  "PL",       # pylint
+  "RUF",      # ruff
+]
+ignore = [
+  "RUF001", "RUF002", "RUF003",  # кириллица в строках и комментариях — это нормально
+  "T201",                        # print нужен в CLI
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004"]  # assert и «магические» числа в тестах
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+known-first-party = ["taxi_price_tracker"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

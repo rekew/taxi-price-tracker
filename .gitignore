@@ -1,0 +1,22 @@
+# Личное: вход в Яндекс и адреса маршрутов
+.profile/
+config.json
+
+# Собранные данные и журналы
+data/
+logs/
+
+# Окружение и браузер
+.venv/
+.browsers/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# macOS
+.DS_Store
