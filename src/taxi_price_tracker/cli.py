@@ -67,9 +67,9 @@ class Paths:
         return self.root / ".profile"
 
     @property
-    def prices(self) -> Path:
-        """CSV с замерами."""
-        return self.root / "data" / "prices.csv"
+    def data_dir(self) -> Path:
+        """Папка с файлами замеров, по одному на день."""
+        return self.root / "data"
 
     @property
     def log_file(self) -> Path:
@@ -147,8 +147,12 @@ def collect(config: Config, paths: Paths, *, verbose: bool = False) -> ExitCode:
         log.error("Сайт не дал ни одной цены")
         return ExitCode.NO_PRICES
 
-    append_quotes(paths.prices, exact, measured_at)
-    log.info("Записано: %s", "; ".join(f"{q.route} {q.tariff} {q.price:g}" for q in exact))
+    path = append_quotes(paths.data_dir, exact, measured_at)
+    log.info(
+        "Записано в %s: %s",
+        path.name if path else "?",
+        "; ".join(f"{q.route} {q.tariff} {q.price:g}" for q in exact),
+    )
     return ExitCode.OK
 
 

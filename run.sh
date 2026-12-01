@@ -47,7 +47,7 @@ case "${1:-}" in
     write_plist
     launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
     launchctl bootstrap "$DOMAIN" "$PLIST"
-    echo "Сбор включён: каждые $((INTERVAL_SECONDS / 60)) минут. Данные: $DIR/data/prices.csv"
+    echo "Сбор включён: каждые $((INTERVAL_SECONDS / 60)) минут. Данные: $DIR/data/prices_ГГГГ-ММ-ДД.csv"
     ;;
   stop)
     launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true

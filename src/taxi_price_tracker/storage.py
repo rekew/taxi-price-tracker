@@ -13,8 +13,27 @@ from typing import Any
 # Local modules
 from taxi_price_tracker.client import Quote
 
-#: Колонки ``prices.csv``. Трекер на claude.ai читает файл по этим именам.
+#: Колонки файлов замеров. Трекер на claude.ai читает файл по этим именам.
 FIELDS = ("ts", "date", "dow", "hour", "route", "class", "tariff", "price", "currency")
+
+#: Имя файла за один день: ``prices_2026-12-02.csv``.
+DAILY_FILE_TEMPLATE = "prices_{date:%Y-%m-%d}.csv"
+
+
+def daily_path(data_dir: Path, measured_at: datetime) -> Path:
+    """Возвращает файл замеров за день, к которому относится ``measured_at``.
+
+    Каждый календарный день пишется в свой файл: первый замер нового дня
+    создаёт новый файл, остальные замеры того же дня дописываются в него.
+
+    Args:
+        data_dir: Папка с файлами замеров.
+        measured_at: Время замера (локальное).
+
+    Returns:
+        Путь вида ``data_dir/prices_2026-12-02.csv``.
+    """
+    return data_dir / DAILY_FILE_TEMPLATE.format(date=measured_at)
 
 
 def quote_to_row(quote: Quote, measured_at: datetime) -> dict[str, Any]:
@@ -40,20 +59,24 @@ def quote_to_row(quote: Quote, measured_at: datetime) -> dict[str, Any]:
     }
 
 
-def append_quotes(path: Path, quotes: Iterable[Quote], measured_at: datetime) -> int:
-    """Дописывает цены в CSV, создавая файл с заголовком при первом запуске.
+def append_quotes(data_dir: Path, quotes: Iterable[Quote], measured_at: datetime) -> Path | None:
+    """Дописывает цены в файл за день замера.
+
+    Если файла за этот день ещё нет, он создаётся с заголовком; если есть,
+    строки добавляются в конец.
 
     Args:
-        path: Путь к ``prices.csv``.
+        data_dir: Папка с файлами замеров.
         quotes: Цены для записи.
-        measured_at: Время замера.
+        measured_at: Время замера; по нему выбирается файл.
 
     Returns:
-        Сколько строк записано.
+        Путь к файлу, куда записаны цены, или ``None``, если писать было нечего.
     """
     rows = [quote_to_row(q, measured_at) for q in quotes]
     if not rows:
-        return 0
+        return None
+    path = daily_path(data_dir, measured_at)
     path.parent.mkdir(parents=True, exist_ok=True)
     is_new = not path.exists() or path.stat().st_size == 0
     with path.open("a", newline="", encoding="utf-8") as file:
@@ -61,7 +84,7 @@ def append_quotes(path: Path, quotes: Iterable[Quote], measured_at: datetime) ->
         if is_new:
             writer.writeheader()
         writer.writerows(rows)
-    return len(rows)
+    return path
 
 
 def save_json(path: Path, data: dict[str, Any]) -> None:
